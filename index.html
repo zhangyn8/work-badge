@@ -1269,6 +1269,33 @@ body.nobar .rv-open{top:64px}
 /* member chips never wrap inside the members table */
 .mchip{white-space:nowrap}
 .mx td:first-child{white-space:nowrap}
+/* client page: list card and profile column share the same height (list scrolls inside) */
+.cl{align-items:stretch}
+.cl-list{position:static;max-height:none;contain:size;min-height:calc(100vh - 120px)}
+body.nobar .cl-list{max-height:none}
+@media (max-width:1100px){.cl-list{contain:none;min-height:0;max-height:70vh}}
+/* client page: right column fills the same height as the list; last card stretches to the bottom */
+.cl-list{min-height:calc(100vh - 166px)}
+body.nobar .cl-list{min-height:calc(100vh - 126px)}
+.cl-detail{display:flex;flex-direction:column}
+.cl-detail>.fam2{flex:1;grid-template-rows:auto 1fr}
+.cl-detail .famtabs{height:auto;min-height:0}
+/* work review: side card as tall as the timeline card */
+.rv-grid{align-items:stretch}
+.rv-open{position:static}
+@media (max-width:1100px){.cl-list{min-height:0}}
+.pfbar{background:var(--brand-soft);border:1px solid #C9E2D8;border-radius:var(--r-md);padding:8px 12px;margin-bottom:12px;font-size:13px;line-height:1.7}
+.pfbar b{display:block;color:var(--brand-ink);margin-bottom:2px}
+.pfbar .k{color:var(--muted);margin-right:10px}
+.pfbar.wait{background:var(--canvas);border-color:var(--line);color:var(--muted)}
+.fld input.pf,.mrow input.pf{background:var(--brand-soft);border-color:#C9E2D8}
+/* voice input on long text fields */
+.fld{position:relative}
+.micbtn{position:absolute;right:5px;bottom:4px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}
+.micbtn:hover{background:var(--brand-soft);color:var(--brand)}
+.micbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.micbtn.on{background:#E5484D;color:#fff;animation:lvPulse 1.2s infinite}
+.fld input.has-mic,.fld textarea.has-mic{padding-right:38px}
 </style>
 </head>
 <body>
@@ -2118,7 +2145,7 @@ function quotaPage(){
 
 // ============ 弹窗 ============
 let mctx = {};
-function openModal(title, body, foot){ $('#mTitle').textContent=title; $('#mBody').innerHTML=body; $('#mFoot').innerHTML=foot; $('#mmask').hidden=false; $('#mmask').querySelector('input:not([readonly]),select')?.focus(); }
+function openModal(title, body, foot){ $('#mTitle').textContent=title; $('#mBody').innerHTML=body; $('#mFoot').innerHTML=foot; $('#mmask').hidden=false; $('#mmask').querySelector('input:not([readonly]),select')?.focus(); addMics(); }
 function closeModal(){ $('#mmask').hidden=true; mctx={}; }
 const freeAdvisors = () => ACCOUNTS.filter(a=>a.on && a.role==='置业顾问' && !devOf(a.name));
 const freeDevices = () => DEVICES.filter(d=>!d.who);
@@ -2211,13 +2238,13 @@ function famDupCheck(){
 function newFamBody(){
   const main = nf.members[0]?.name || '';
   const dup = famDupCheck();
-  return `
+  return `${pfBanner()}
     <div class="fld"><span class="req">家庭成员</span>
       <div class="mtab">
         <div class="mrow mh"><span>主要联系人</span><span>姓名</span><span>与主要联系人的关系</span><span>手机号</span><span></span></div>
         ${nf.members.map((m,i)=>`<div class="mrow">
           <label class="mr-main"><input type="radio" name="nfMain" data-nf-main="${i}"${i===0?' checked':''} aria-label="设为主要联系人"></label>
-          <input data-nf="${i}:name" placeholder="${i===0?'如：张伟 或 张先生':'姓名或称呼，可不填'}" value="${m.name}">
+          <input data-nf="${i}:name" class="${nf.pf&&nf.pf[i+':name']?'pf':''}" placeholder="${i===0?'如：张伟 或 张先生':'姓名或称呼，可不填'}" value="${m.name}">
           ${i===0?'<span class="k mr-self">本人</span>':relCombo(`data-nf="${i}:rel"`, m.rel)}
           <input data-nf="${i}:phone" class="${m.phone&&!/^1\d{10}$/.test(m.phone)?'err':''}" placeholder="${m.ph ? m.ph+' 已登记' : i===0?'建议填写':'选填'}" inputmode="numeric" maxlength="11" value="${m.phone}">
           ${nf.members.length>1?`<button type="button" class="mr-del" data-nf-del="${i}" aria-label="删除">×</button>`:'<span></span>'}
@@ -2228,18 +2255,21 @@ function newFamBody(){
     ${nf.members.some(m=>m.phone&&!/^1\d{10}$/.test(m.phone))?'<div class="ferr" style="margin:-6px 0 10px">手机号请填 11 位大陆号码</div>':''}
     ${dup?`<div class="dupbar strong"><b>可能重复</b>　手机号 ${dup[1].slice(0,3)}****${dup[1].slice(-4)} 已在 <button class="go" style="margin:0" type="button" data-family="${dup[0]}">${dup[0]}</button> 中</div>`:''}
     <div class="nf-extra">${fld('意向等级', `<select data-nf-lv>${[['','未评级'],['A','A 高意向'],['B','B 一般'],['C','C 低意向']].map(([k,n])=>`<option value="${k}"${k===(nf.lv||'')?' selected':''}>${n}</option>`).join('')}</select>`)}
-      ${fld('备注（选填）', `<input data-nf-memo maxlength="30" placeholder="如：学区三房；同名时用来区分" value="${nf.memo||''}">`)}</div>
+      ${fld('备注（选填）', `<input data-nf-memo class="${nf.pf&&nf.pf.memo?'pf':''}" maxlength="500" placeholder="如：学区三房；同名时用来区分" value="${nf.memo||''}">`)}</div>
     ${role==='admin' ? (nf.edit ? fld('负责顾问', `<input value="${nf.adv}" readonly title="换负责人请用档案头部的“转交”">`) : fld('负责顾问', advCombo('id="nfAdv"', {val:nf.adv||'', ph:'搜索或选择负责顾问'}), 1)) : ''}`;
 }
 MODALS.newFam = (from) => {
-  nf.members = [{name:'',rel:'',phone:''}]; nf.name=''; nf.from=from||null; Object.assign(nf, {edit:null, lv:'', memo:'', adv:''});
+  nf.members = [{name:'',rel:'',phone:''}]; nf.name=''; nf.from=from||null; Object.assign(nf, {edit:null, lv:'', memo:'', adv:''}); nfPrefill();
   openModal('新增客户', newFamBody(), `<button class="btn" type="button" data-m="close">取消</button><button class="btn pri" type="button" data-nf-save>保存</button>`);
 };
-function nfRepaint(){ const y=$('#mBody').scrollTop; $('#mBody').innerHTML=newFamBody(); $('#mBody').scrollTop=y; }
+function nfRepaint(){ const y=$('#mBody').scrollTop; $('#mBody').innerHTML=newFamBody(); $('#mBody').scrollTop=y; addMics(); }
 function nfSave(){
   const main = nf.members[0];
   if(!main.name){ toast('请填写主要联系人称呼'); return; }
   if(nf.members.some(m=>m.phone && !/^1\d{10}$/.test(m.phone))){ toast('手机号请填 11 位大陆号码'); return; }
+  // 从接待预填的姓名 / 手机号还没改过：保存前提示一次，确认后可保存
+  if(nf.from && nf.pf && !nf.pfOk && Object.keys(nf.pf).some(k=>/:(name|phone)$/.test(k))){ nf.pfOk=true;
+    $('#mFoot').innerHTML='<span class="k" style="margin-right:auto">预填的姓名还没有核对，确认无误？</span><button class="btn" type="button" data-m="close">取消</button><button class="btn pri" type="button" data-nf-save>确认保存</button>'; return; }
   const name = famAutoName(main);
   nf.members.forEach((m,i)=>{ if(i && !m.name && m.rel) m.name = main.name+'的'+m.rel; });      // 家人没留姓名：按关系指代
   if(nf.edit){ saveFamEdit(name, main); return; }
@@ -2337,7 +2367,7 @@ function famLink(name){ Object.assign(fl,{fam:name, sel:null, vis:{}});
 const tk = { fam:null };
 function openTask(fam, text){
   tk.fam = fam;
-  openModal('新增待办', fld('客户', `<input value="${fam}" readonly>`) + fld('待办内容', `<input id="tkText" value="${text||''}" placeholder="如：发送三房尺寸图" maxlength="40">`, 1)
+  openModal('新增待办', fld('客户', `<input value="${fam}" readonly>`) + fld('待办内容', `<input id="tkText" value="${text||''}" placeholder="如：发送三房尺寸图" maxlength="100">`, 1)
     + fld('计划日期', '<input type="date" id="tkDate" value="2026-11-19" min="2026-11-19">'),
     '<button class="btn" type="button" data-m="close">取消</button><button class="btn pri" type="button" data-tk-save>保存</button>');
 }
@@ -3434,6 +3464,7 @@ document.addEventListener('click', e=>{
   if(b.hasAttribute('data-lk-ok')){ if(!lk.sel){ toast('请选择要关联的家庭'); return; } const r=RECORDS.find(x=>x[0]===lk.t); r[3]=lk.sel;
     const vs=Object.keys(lk.vis).filter(k=>lk.vis[k]); { const ms=MEMBERS[lk.sel]||[]; VISITORS[r[0]]=vs.map(n=>ms.findIndex(m=>m[0]===n)); UNK[r[0]]=Math.max(0, vn.lk-vs.length); }
     closeModal(); render(); toast(`已关联到 ${lk.sel}`); return; }
+  if(b.dataset.nfDel && nf.pf) nf.pf = { memo:nf.pf.memo };
   if(b.hasAttribute('data-nf-add')){ nf.members.push({name:'',rel:'',phone:''}); nfRepaint(); return; }
   if(b.dataset.nfDel){ nf.members.splice(Number(b.dataset.nfDel),1); nfRepaint(); return; }
   if(b.hasAttribute('data-nf-save')){ nfSave(); return; }
@@ -3534,7 +3565,7 @@ document.addEventListener('change', e=>{
   if(e.target.dataset?.hoPick){ ho.pick[e.target.dataset.hoPick]=e.target.checked; hoRepaint(); return; }
   if(e.target.dataset?.sgdue){ const s=SUGG.find(x=>x.id===e.target.dataset.sgdue); s.due=e.target.value; return; }
   if(e.target.id==='spRel'){ spkPick.rel=e.target.value.trim(); return; }
-  if(e.target.dataset?.nf){ const [i,k]=e.target.dataset.nf.split(':'); nf.members[i][k]=e.target.value.trim(); nfRepaint(); return; }
+  if(e.target.dataset?.nf){ const [i,k]=e.target.dataset.nf.split(':'); nf.members[i][k]=e.target.value.trim(); if(nf.pf) delete nf.pf[i+':'+k]; nfRepaint(); return; }
   if(e.target.dataset?.nfMain!=null && e.target.checked){ const i=Number(e.target.dataset.nfMain); const m=nf.members.splice(i,1)[0]; const old=nf.members[0]; if(old) old.rel=''; m.rel=''; nf.members.unshift(m); nfRepaint(); return; }
   if(e.target.dataset?.flVis){ fl.vis[e.target.dataset.flVis]=e.target.checked; return; }
   if(e.target.dataset?.lkVis){ lk.vis[e.target.dataset.lkVis]=e.target.checked; return; }
@@ -3758,7 +3789,7 @@ function openComplete(aid, tid){
   const a = aid && ACTIONS.find(x=>x.id===aid), td = tid && todos.find(x=>x.id===tid);
   Object.assign(tc, { id:aid||null, tid:tid||null, way:'', files:[] });
   openModal('完成待办', `<p class="tc-t"><b>${a ? a.t : '刘洋 '+td.t}</b></p><div class="fld"><span class="req">完成方式</span>${waySel('')}</div>`
-    + fld('备注（选填）', '<input id="tcNote" maxlength="60" placeholder="如：已发给客户，客户说周末再看">')
+    + fld('备注（选填）', '<input id="tcNote" maxlength="500" placeholder="如：已发给客户，客户说周末再看">')
 + attRow(), mFoot('data-tc-save','完成'));
 }
 function completeSave(){
@@ -3797,7 +3828,7 @@ function tdDelete(){ const i=ACTIONS.findIndex(x=>x.id===tc.id), a=ACTIONS[i]; A
 // 记跟进：补上“跟进记录”的录入入口（客户档案头部、跟进记录页签、看板今日回顾）
 function openLog(fam){ Object.assign(tc, { way:'', fam:fam||'', files:[] });
   openModal('记跟进', (fam ? fld('客户', `<input value="${fam}" readonly>`) : `<div class="fld"><span class="req">客户</span>${advCombo('id="lgFam"', {src:'fam', ph:'搜索客户姓名'})}</div>`)
-    + `<div class="fld"><span class="req">方式</span>${waySel('')}</div>` + fld('跟进内容', '<input id="lgText" maxlength="60" placeholder="如：电话告知交付清单两天内发出">', 1) + attRow(), mFoot('data-log-save','保存')); }
+    + `<div class="fld"><span class="req">方式</span>${waySel('')}</div>` + fld('跟进内容', '<input id="lgText" maxlength="500" placeholder="如：电话告知交付清单两天内发出">', 1) + attRow(), mFoot('data-log-save','保存')); }
 function logSave(){ if(!tc.way){ toast('请选择跟进方式'); return; } const fam = tc.fam || pcVal('lgFam','fam'), text = $('#lgText').value.trim();
   if(!fam){ $('#lgFam').classList.add('err'); return; }
   if(!text){ $('#lgText').classList.add('err'); return; }
@@ -3884,10 +3915,10 @@ function coordAct(id){
     render(); toast(`已${c.btn} ${c.to.join('、')}`); return; }
   if(c.act==='resolve'){ c.done = `今天 ${NOW} 已标记：正式版已下发`; notify(c.to, '交付清单正式版已下发，可以发给在等的客户了'); render();
     toastUndo(`已标记为已下发，并通知 ${c.to.join('、')}`, ()=>{ delete c.done; render(); toast('已撤销'); }); return; }
-  if(c.act==='unify') openModal('下发统一口径', `<p class="tc-t"><b>${c.t}</b>　<span class="k">${c.d}</span></p><div class="fld"><span class="req">口径内容</span><textarea id="cxText" rows="3" maxlength="120" placeholder="写成顾问可以直接对客户说的话"></textarea></div>
+  if(c.act==='unify') openModal('下发统一口径', `<p class="tc-t"><b>${c.t}</b>　<span class="k">${c.d}</span></p><div class="fld"><span class="req">口径内容</span><textarea id="cxText" rows="3" maxlength="500" placeholder="写成顾问可以直接对客户说的话"></textarea></div>
       <p class="k">下发给 ${c.to.join('、')}，同时出现在本案场全部顾问的简报里；之后客户再问到，按这条口径答复。</p>`, mFoot('data-coord-save','下发'));
   if(c.act==='reply') openModal('批复客户诉求', `<p class="tc-t"><b>${c.t}</b>　<span class="k">${c.d}</span></p><div class="fld"><span class="req">批复结果</span><div class="ho-mode">${['同意','不同意','需要补充信息'].map((x,i)=>`<label class="ck"><input type="radio" name="cxRes" value="${x}"${i?'':' checked'}>${x}</label>`).join('')}</div></div>`
-      + fld('说明（选填）', '<input id="cxNote" maxlength="60" placeholder="如：最晚 12-15 前补齐首付">') + `<p class="k">批复后通知 ${c.to.join('、')}，并进入对方的待办。</p>`, mFoot('data-coord-save','提交批复'));
+      + fld('说明（选填）', '<input id="cxNote" maxlength="500" placeholder="如：最晚 12-15 前补齐首付">') + `<p class="k">批复后通知 ${c.to.join('、')}，并进入对方的待办。</p>`, mFoot('data-coord-save','提交批复'));
 }
 function coordSave(){
   const c = (COORD[site]||[]).find(x=>x.id===cx.id);
@@ -4050,6 +4081,47 @@ function stageHtml(p){
   ${note('<b>家庭分析改为“进度条 + 一句判断”</b>：这张卡回答“这户走到哪一步了、卡在哪”。进度条五个阶段（<b>阶段划分为暂定，待案场给口径</b>）：首次到访 → 看过样板间 → 谈到价格付款 → 约定下次 → 定房意向。已到的阶段实心打勾，最远到达的阶段高亮；中间没经历的阶段保持空心（如没看样板间就谈了价格），不强行补齐。前四个阶段来自客观记录：接待次数、纪要的带看动线和购房需求字段、是否约了下次；<b>“定房意向”需要 AI 判断并由顾问确认</b>，走“客户更新”的确认流程。悬停阶段看是哪次来访到达的。进度条下方：<b>卡点</b>（当前主要顾虑，说明卡在哪两个阶段之间）+ 灵悟的一句判断。<b>版面</b>：家庭分析和“下一步”合成<b>一张卡</b>，左边“现在怎么样”（进度条、卡点、判断），右边“我要做什么”（下一步），中间一条细分隔线；不再是两张等高的卡（下一步往往只有一两条，单独成卡会留大片空白）。原来进度条下面的分条分析（需求变化、未解决问题、家人各自关心什么）与下方页签内容重复，已去掉，详情在页签里看；这张卡压到一屏的四分之一以内，把空间让给下面的来访时间线。')}`;
 }
 
+// —— 从接待建档：在待关联的接待上新建客户时，用这次纪要里已提取的内容预填表单，顾问核对后保存 ——
+const PF = { '11-19 11:30': { members:[{name:'方先生',rel:'',phone:''},{name:'',rel:'配偶',phone:''}], memo:'两房，关注总价和停车',
+  why:[['姓名','顾问称“方先生”','00:18'],['成员','客户说“我爱人周末也想来看看”','06:40'],['备注','客户说“主要想看看两房总价，还有停车怎么算”','02:05']] } };
+function nfPrefill(){
+  nf.pf = null; nf.pfOk = false; nf.pfWhy = null; nf.pfState = '';
+  const r = nf.from && RECORDS.find(x=>x[0]===nf.from); if(!r) return;
+  if(role==='admin') nf.adv = r[1];                         // 负责顾问默认为这次接待的顾问
+  if(r[5]==='转写中'){ nf.pfState='wait'; return; }
+  if(r[5]!=='已生成') return;                                // 仅转写、处理失败：不预填
+  const p = PF[r[0]] || { members:[{name:'',rel:'',phone:''}], memo:(r[4]||'').slice(0,30), why:[['备注','取自这次接待的摘要','']] };
+  nf.members = p.members.map(m=>({...m})); nf.memo = p.memo; nf.pfWhy = p.why; nf.pf = { memo:true };
+  nf.members.forEach((m,i)=>{ if(m.name) nf.pf[i+':name']=true; if(m.phone) nf.pf[i+':phone']=true; });
+}
+function pfBanner(){
+  if(!nf.from) return '';
+  if(nf.pfState==='wait') return '<div class="pfbar wait">这次接待还在转写，完成后可自动预填；也可以先手动填写</div>';
+  if(!nf.pfWhy) return '';
+  return `<div class="pfbar"><b>已根据 ${nf.from} 的接待预填，请核对</b>${nf.pfWhy.map(([k,w,ts])=>`<div><span class="k">${k}</span>${w}${ts?`<span class="num k">　${ts}</span>`:''}</div>`).join('')}</div>`;
+}
+
+// —— 语音输入（语音转文字）：只加在长文本框上；点麦克风开始，文字实时出现在框里，再点结束，可直接修改 ——
+// 原型里是模拟效果：逐字填入一段示例文字。正式产品接语音识别，已有内容时接在后面，不覆盖
+const MIC_SEL = '#mBody #lgText, #mBody #tcNote, #mBody [data-nf-memo], #mBody #tkText, #mBody #cxText, #mBody #cxNote';
+const MIC_DEMO = {
+  lgText:'电话联系了李女士，告知车位管理费是单独收取的，每月三百元，她表示可以接受。周六下午会和陈先生一起再来看一次十五楼的房子，让我提前把楼层对比表准备好',
+  tcNote:'已经通过微信发给客户，客户说周末和家人商量后回复',
+  memo:'首次到访，主要看两房，预算三百五十万左右，关注总价和停车费。孩子明年上小学，对学区比较在意，爱人周末想再来看一次',
+  tkText:'周六前把首付测算表发给客户',
+  cxText:'学区划片以教育局当年公布的结果为准，目前不能写入购房合同，可以向客户提供往年划片情况作为参考',
+  cxNote:'同意，最晚十二月十五日前补齐首付' };
+const MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const mic = { el:null, btn:null, timer:null };
+function addMics(){ document.querySelectorAll(MIC_SEL).forEach(el=>{ if(el.dataset.mic) return; el.dataset.mic='1'; el.classList.add('has-mic');
+  el.insertAdjacentHTML('afterend', `<button type="button" class="micbtn" data-mic aria-label="语音输入" title="语音输入">${MIC_SVG}</button>`); }); }
+function micStop(){ clearInterval(mic.timer); if(mic.btn){ mic.btn.classList.remove('on'); mic.btn.title='语音输入'; }
+  if(mic.el && mic.el.isConnected){ mic.el.dispatchEvent(new Event('change',{bubbles:true})); mic.el.focus(); } mic.el=mic.btn=null; }
+function micStart(btn){ const el=btn.previousElementSibling; if(!el) return;
+  const text = MIC_DEMO[el.id || 'memo'] || ''; let i=0; mic.el=el; mic.btn=btn; btn.classList.add('on'); btn.title='再点一次结束';
+  if(el.value && !/[，。；]$/.test(el.value)) el.value+='，';
+  mic.timer=setInterval(()=>{ if(!el.isConnected || i>=text.length){ micStop(); return; } el.value+=text[i++]; el.scrollTop=el.scrollHeight; }, 55); }
+
 // —— 新增交互的事件 ——
 document.addEventListener('click', e=>{ const m=$('#umenu');
   if(!e.target.closest('[data-bell]')) delete m.dataset.nmOpen;
@@ -4075,6 +4147,7 @@ document.addEventListener('click', e=>{
   if(b.hasAttribute('data-coord-save')){ coordSave(); return; }
   if(b.hasAttribute('data-bell')){ bellMenu(b); return; }
   if(b.hasAttribute('data-fam-more')){ famMoreMenu(b); return; }
+  if(b.hasAttribute('data-mic')){ const same = mic.btn===b; if(mic.btn) micStop(); if(!same) micStart(b); return; }
   if(d.rvView){ rv.view=d.rvView; render(); return; }
   if(d.vsOk){ const k=d.vsOk, old=SPK[k], s=VSUG[k]; SPK[k]=s.n; render(); paintPlayer(false);
     toastUndo(`已确认 ${DEF[k]} 是 ${s.n}，纪要和客户档案已同步`, ()=>{ SPK[k]=old; render(); paintPlayer(false); toast('已撤销'); }); return; }
@@ -4110,7 +4183,7 @@ document.addEventListener('change', e=>{ const t=e.target, d=t.dataset||{};
   if(t.classList?.contains('tck')){ if(t.checked){ t.checked=false; openComplete(d.done); } else undoDone(d.done); return; }
   if(t.id==='nfAdv'){ nf.adv=t.value.trim(); return; }
   if(t.hasAttribute?.('data-nf-lv')){ nf.lv=t.value; return; }
-  if(t.hasAttribute?.('data-nf-memo')){ nf.memo=t.value.trim(); return; }
+  if(t.hasAttribute?.('data-nf-memo')){ nf.memo=t.value.trim(); if(nf.pf){ delete nf.pf.memo; t.classList.remove('pf'); } return; }
   if(t.hasAttribute?.('data-cv-adv')){ const v=t.value.trim(); cv.adv = pcOpts('all').some(o=>o[0]===v) ? v : ''; render(); return; }
   if(t.id==='cvSort'){ cv.sort=t.value; render(); return; }
   if(page==='records' && ['fFrom','fTo','fLink','fStatus','fAdv'].includes(t.id)){ rpLive(null); return; }
