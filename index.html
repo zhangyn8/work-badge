@@ -1289,13 +1289,7 @@ body.nobar .cl-list{min-height:calc(100vh - 126px)}
 .pfbar .k{color:var(--muted);margin-right:10px}
 .pfbar.wait{background:var(--canvas);border-color:var(--line);color:var(--muted)}
 .fld input.pf,.mrow input.pf{background:var(--brand-soft);border-color:#C9D7FB}
-/* voice input on long text fields */
 .fld{position:relative}
-.micbtn{position:absolute;right:5px;bottom:4px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}
-.micbtn:hover{background:var(--brand-soft);color:var(--brand)}
-.micbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
-.micbtn.on{background:#E5484D;color:#fff;animation:lvPulse 1.2s infinite}
-.fld input.has-mic,.fld textarea.has-mic{padding-right:38px}
 /* floating dropdowns and menus: always opaque, never masked */
 .combo-list,.cl-sug,.umenu{-webkit-mask-image:none!important;mask-image:none!important;background:var(--paper)}
 .modal .pcombo .combo-list{max-height:200px}
@@ -2394,7 +2388,7 @@ function quotaPage(){
 
 // ============ 弹窗 ============
 let mctx = {};
-function openModal(title, body, foot){ $('#mTitle').textContent=title; $('#mBody').innerHTML=body; $('#mFoot').innerHTML=foot; $('#mmask').hidden=false; $('#mmask').querySelector('input:not([readonly]),select')?.focus(); addMics(); }
+function openModal(title, body, foot){ $('#mTitle').textContent=title; $('#mBody').innerHTML=body; $('#mFoot').innerHTML=foot; $('#mmask').hidden=false; $('#mmask').querySelector('input:not([readonly]),select')?.focus(); }
 function closeModal(){ $('#mmask').hidden=true; mctx={}; }
 const freeAdvisors = () => ACCOUNTS.filter(a=>a.on && a.role==='置业顾问' && !devOf(a.name));
 const freeDevices = () => DEVICES.filter(d=>!d.who);
@@ -2511,7 +2505,7 @@ MODALS.newFam = (from) => {
   nf.members = [{name:'',rel:'',phone:''}]; nf.name=''; nf.from=from||null; Object.assign(nf, {edit:null, lv:'', memo:'', adv:'', pick:!from && role!=='admin', pickOpen:false, vsaid:''}); nfPrefill();
   openModal('新增客户', newFamBody(), `<button class="btn" type="button" data-m="close">取消</button><button class="btn pri" type="button" data-nf-save>保存</button>`);
 };
-function nfRepaint(){ const y=$('#mBody').scrollTop; $('#mBody').innerHTML=newFamBody(); $('#mBody').scrollTop=y; addMics(); }
+function nfRepaint(){ const y=$('#mBody').scrollTop; $('#mBody').innerHTML=newFamBody(); $('#mBody').scrollTop=y; }
 function nfSave(){
   const main = nf.members[0];
   if(!main.name){ toast('请填写主要联系人称呼'); return; }
@@ -4379,28 +4373,7 @@ function pfBanner(){
   return `<div class="pfbar"><b>已根据 ${nf.from} 的接待预填，请核对</b>${nf.pfWhy.map(([k,w,ts])=>`<div><span class="k">${k}</span>${w}${ts?`<span class="num k">　${ts}</span>`:''}</div>`).join('')}</div>`;
 }
 
-// —— 语音输入（语音转文字）：只加在长文本框上；点麦克风开始，文字实时出现在框里，再点结束，可直接修改 ——
-// 原型里是模拟效果：逐字填入一段示例文字。正式产品接语音识别，已有内容时接在后面，不覆盖
-const MIC_SEL = '#mBody #lgText, #mBody #tcNote, #mBody [data-nf-memo], #mBody #tkText, #mBody #cxText, #mBody #cxNote';
-const MIC_DEMO = {
-  lgText:'电话联系了李女士，告知车位管理费是单独收取的，每月三百元，她表示可以接受。周六下午会和陈先生一起再来看一次十五楼的房子，让我提前把楼层对比表准备好',
-  tcNote:'已经通过微信发给客户，客户说周末和家人商量后回复',
-  memo:'首次到访，主要看两房，预算三百五十万左右，关注总价和停车费。孩子明年上小学，对学区比较在意，爱人周末想再来看一次',
-  tkText:'周六前把首付测算表发给客户',
-  cxText:'学区划片以教育局当年公布的结果为准，目前不能写入购房合同，可以向客户提供往年划片情况作为参考',
-  cxNote:'同意，最晚十二月十五日前补齐首付' };
 const MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const mic = { el:null, btn:null, timer:null };
-// 弹窗顶部已有「语音填写」（新增客户、新增待办）时，字段上不再单独放麦克风
-function addMics(){ if(document.querySelector('#mBody .vfbar')) return; document.querySelectorAll(MIC_SEL).forEach(el=>{ if(el.dataset.mic) return; el.dataset.mic='1'; el.classList.add('has-mic');
-  el.insertAdjacentHTML('afterend', `<button type="button" class="micbtn" data-mic aria-label="语音输入" title="语音输入">${MIC_SVG}</button>`); }); }
-function micStop(){ clearInterval(mic.timer); if(mic.btn){ mic.btn.classList.remove('on'); mic.btn.title='语音输入'; }
-  if(mic.el && mic.el.isConnected){ mic.el.dispatchEvent(new Event('change',{bubbles:true})); mic.el.focus(); } mic.el=mic.btn=null; }
-function micStart(btn){ const el=btn.previousElementSibling; if(!el) return;
-  const text = MIC_DEMO[el.id || 'memo'] || ''; let i=0; mic.el=el; mic.btn=btn; btn.classList.add('on'); btn.title='再点一次结束';
-  if(el.value && !/[，。；]$/.test(el.value)) el.value+='，';
-  mic.timer=setInterval(()=>{ if(!el.isConnected || i>=text.length){ micStop(); return; } el.value+=text[i++]; el.scrollTop=el.scrollHeight; }, 55); }
-
 // —— 新增客户 / 新增待办：先自动关联 → 再语音识别填充 → 最后手动修改 ——
 function nfPicker(){
   if(!nf.pick) return '';
@@ -4471,7 +4444,6 @@ document.addEventListener('click', e=>{
   if('nfFrom' in d){ nf.pickOpen=false; nf.from = d.nfFrom || null; nf.members=[{name:'',rel:'',phone:''}]; nf.memo=''; nf.vsaid=''; nfPrefill(); nfRepaint(); return; }
   if(d.tkSg){ const s=tkSuggest(tk.fam)[Number(d.tkSg)]; tk.pick=s; const a=$('#tkText'), dt=$('#tkDate'); a.value=s.t; if(s.due) dt.value=s.due; a.classList.add('pf');
     b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); return; }
-  if(b.hasAttribute('data-mic')){ const same = mic.btn===b; if(mic.btn) micStop(); if(!same) micStart(b); return; }
   if(d.rvView){ rv.view=d.rvView; render(); return; }
   if(d.vsOk){ const k=d.vsOk, old=SPK[k], s=VSUG[k]; SPK[k]=s.n; render(); paintPlayer(false);
     toastUndo(`已确认 ${DEF[k]} 是 ${s.n}，纪要和客户档案已同步`, ()=>{ SPK[k]=old; render(); paintPlayer(false); toast('已撤销'); }); return; }
