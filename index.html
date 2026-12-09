@@ -675,6 +675,35 @@ body.is-login .side{display:none}
 .pf-page .pf-phone{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pf-page .pf-phone input{flex:1;min-width:140px}
 .pf-page .pf-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* 个人信息：头像行 + 修改头像（弹窗） */
+.pf-page .pf-av-line{justify-content:space-between;padding:2px 0}
+.pf-av-fld{align-items:flex-start}
+.pf-id{display:flex;align-items:center;gap:16px;margin:4px 0 22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.pf-id .pf-av-fld{margin:0}
+.pf-id-name{font-size:18px;font-weight:600;color:var(--ink);line-height:1.3}
+.pf-id-sub{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.4}
+
+.pf-av-cur{position:relative;width:56px;height:56px;border-radius:50%;overflow:visible;border:0;background:transparent;display:block;flex:none;padding:0;cursor:pointer}
+.pf-av-cur img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1px solid var(--line);background:var(--canvas)}
+.pf-av-hover{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #C9CED6;box-shadow:0 1px 2px rgba(31,35,41,.12);opacity:0;transition:opacity .15s;color:#1F2329}
+.pf-av-cur:hover .pf-av-hover,.pf-av-cur:focus-visible .pf-av-hover{opacity:1}
+.pf-av-hover svg{width:11px;height:11px;stroke:#1F2329;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-av-edit{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:28px;align-items:center;margin-top:4px}
+.pf-av-drop{width:100%;min-height:220px;border:1.5px dashed #C9CED6;border-radius:8px;background:var(--canvas);display:grid;gap:10px;justify-items:center;align-content:center;color:var(--muted);font:inherit;font-size:13px;padding:20px}
+.pf-av-drop:hover{border-color:var(--muted)}
+.pf-av-drop svg{width:36px;height:36px;stroke:var(--faint);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pf-av-side{display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:13px}
+.pf-av-prev{width:140px;height:140px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--canvas)}
+.pf-av-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-av-note{margin:16px 0 0;color:var(--faint);font-size:12.5px}
+.pf-av-file{display:none}
+.pf-page .pf-acts.pf-av-acts{justify-content:space-between;align-items:center;margin-top:20px}
+.pf-av-acts .r{display:flex;gap:8px}
+.modal.pf-av-modal{width:min(600px,100%)}
+.modal.pf-av-modal .pf-av-edit{margin-top:6px}
+.modal.pf-av-modal .pf-av-drop{min-height:200px}
+.modal.pf-av-modal footer .pf-av-reset{margin-right:auto}
+.modal.pf-av-modal footer .pf-av-reset:disabled,.modal.pf-av-modal footer .pf-av-reset:disabled:hover{opacity:1;color:var(--faint);border-color:var(--line);background:var(--canvas);cursor:not-allowed}
 .segp{margin-left:auto;display:inline-flex;background:var(--canvas);border-radius:8px;padding:2px;gap:2px}
 .segp button{border:0;background:transparent;border-radius:6px;padding:2px 10px;font-size:12.5px;color:var(--muted)}
 .segp button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(31,35,41,.12)}
@@ -955,6 +984,9 @@ body.collapsed .navgrp:hover .grp[data-label]::after{display:none}
 .vp-box .script{font-size:14px;color:var(--ink);margin:6px 0 0}
 .ck.vp-agree{display:flex;gap:8px;align-items:flex-start;margin:8px 0 12px;font-size:13px;color:var(--ink)}
 
+.vp-hold.vp-done{min-height:220px;align-content:center}
+.vp-done-ic{width:84px;height:84px;border-radius:50%;border:1.5px solid #8F959E;background:#F5F6F8;display:grid;place-items:center;color:#1F2329}
+.vp-done-ic svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vp-hold{border:1.5px dashed var(--line);border-radius:12px;padding:22px 16px 18px;text-align:center;display:grid;gap:8px;justify-items:center;margin-top:4px;user-select:none;-webkit-user-select:none}
 .vp-hold-btn{width:84px;height:84px;border-radius:50%;border:1.5px solid #8F959E;background:#F5F6F8;display:grid;place-items:center;color:#1F2329;touch-action:none;padding:0}
 .vp-hold-btn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -1219,14 +1251,11 @@ div.rvrow{cursor:default}
 .crow .t .tag{margin-left:8px;font-weight:400;vertical-align:1px}
 .crow .d{margin-top:1px}
 .crow .ops .btn{min-width:64px;text-align:center}
-/* toast: top center, same place as the undo toast (only one shows at a time) */
-.toast{bottom:auto;top:70px;transform:translateX(-50%) translateY(-10px);z-index:80}
-.toast.show{transform:translateX(-50%)}
-
-.toast.mid{top:50%;bottom:auto;transform:translate(-50%,-50%)}
-.toast.mid.show{transform:translate(-50%,-50%)}
-
-.toastu{z-index:80}
+/* toast: vertical and horizontal center */
+.toast{bottom:auto;top:50%;transform:translate(-50%,-50%) translateY(-10px);z-index:80}
+.toast.show{transform:translate(-50%,-50%)}
+.toastu{top:50%;transform:translate(-50%,-50%);z-index:80}
+.toastu.show{transform:translate(-50%,-50%)}
 /* evidence link: plain text link with a quote mark, not a pill (fewer tag-like elements) */
 .ev{border:0;background:transparent;padding:0;border-radius:0;color:var(--brand);font-size:12.5px;gap:1px;vertical-align:baseline;white-space:nowrap}
 .ev::before{content:"\201C";font-size:16px;line-height:0;position:relative;top:4px;margin-right:1px;opacity:.7}
@@ -2318,7 +2347,7 @@ function deviceTab(){
 function accountTab(){
   const list = ACCOUNTS.filter(a=>(!dv.aq || a.name.includes(dv.aq) || a.user.includes(dv.aq)) && (dv.arole==='all'||a.role===dv.arole) && (dv.aon==='all'||(dv.aon==='on')===a.on));
   const n = remindable().length;
-  const vpTag = a => a.vp==='已生效'?`<span class="st on">已生效</span><div class="k">${a.vpNote}</div>`
+const vpTag = a => a.vp==='已生效'?`<span class="st on">已生效</span><div class="k">${vpNoteText(a.vpNote)}</div>`
     : a.vp==='未录入'?`<span class="st warn">未录入</span>${a.vpNote?`<div class="k">${a.vpNote}</div>`:''}` : '—';
   return `<section class="block">
     <div class="filters">
@@ -2419,15 +2448,21 @@ function quotaPage(){
 // ============ 弹窗 ============
 let mctx = {};
 function openModal(title, body, foot){ $('#mTitle').textContent=title; $('#mBody').innerHTML=body; $('#mFoot').innerHTML=foot; $('#mmask').hidden=false; $('#mmask').querySelector('input:not([readonly]),select')?.focus(); }
-function closeModal(){ if(typeof vpStopHold==='function') vpStopHold(); if(typeof vp!=='undefined') vp.phase='idle'; $('#mmask').hidden=true; mctx={}; }
+function closeModal(){ if(typeof vpStopHold==='function') vpStopHold(); if(typeof vp!=='undefined') vp.phase='idle'; $('#mmask').hidden=true; $('#mmask .modal').classList.remove('pf-av-modal'); mctx={}; }
 const freeAdvisors = () => ACCOUNTS.filter(a=>a.on && a.role==='置业顾问' && !devOf(a.name));
 const freeDevices = () => DEVICES.filter(d=>!d.who);
 const fld = (label, html, req) => { const tg = html.includes('class="combo') ? 'div' : 'label';   // 内含可搜索下拉时不用 label 包裹，避免点击选项时焦点跳回输入框
   return `<${tg} class="fld"><span${req?' class="req"':''}>${label}</span>${html}</${tg}>`; };
 const advOptions = () => advCombo('id="mAdv"', {src:'free', ph:'搜索或选择置业顾问'});
 
+const vpNoteText = note => (note||'').replace(/\s*·\s*[vV]\d+\s*$/, '');
 // ============ 个人信息 / 修改密码 / 我的声纹（PRD 4.4） ============
-const pf = { step:'view', newPhone:'', cd:0, from:'home' };   // from：进入个人页前的页面，面包屑返回用
+const pf = { step:'view', newPhone:'', cd:0, from:'home' };
+// 头像：saved 为已保存的自定义头像（按角色），pick 为修改头像步骤中本次选中的图片；仅 demo 内存，刷新不保留
+const pfAv = { saved:{advisor:'', admin:''}, pick:'' };
+const pfAvKey = () => role==='advisor' ? 'advisor' : 'admin';
+const curAvatar = () => pfAv.saved[pfAvKey()] || (role==='advisor' ? AVATAR_ADV : AVATAR_ADM);
+const PF_AV_UPLOAD_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>';   // from：进入个人页前的页面，面包屑返回用
 let pfCdTimer = null;
 const pfSmsBtn = () => `<button type="button" class="smsbtn" data-pf-sms${pf.cd?' disabled':''}>${pf.cd?pf.cd+' 秒后重发':'获取验证码'}</button>`;
 function startPfCd(){ pf.cd=60; clearInterval(pfCdTimer); pfCdTimer=setInterval(()=>{ pf.cd--; const b=document.querySelector('[data-pf-sms]'); if(b){ b.textContent=pf.cd?pf.cd+' 秒后重发':'获取验证码'; b.disabled=!!pf.cd; } if(!pf.cd) clearInterval(pfCdTimer); },1000); }
@@ -2456,20 +2491,30 @@ function profilePage(){
   } else if(pf.step==='vp'){
     const checking = vp.phase==='check';
     const recording = vp.phase==='rec';
+    const done = vp.phase==='done';
     const lab = checking ? '校验中' : (recording ? '松开结束' : '按住录音');
     const hint = checking ? '正在校验录音…' : (recording ? '录音中 00:00' : '按住朗读上方内容，松开后自动校验');
-    const vpTitle = a.vp==='已生效' ? '重新录入声纹' : '录入声纹';
+    const vpTitle = vp.rerecord ? '重新录入声纹' : '录入声纹';
     top = crumb('data-pf-view', '个人信息', vpTitle);
-    body = `<label class="ck vp-agree"><input type="checkbox" id="vpAgree"${vp.agree?' checked':''}><span>本人同意使用工牌录音录入声纹，仅用于识别我在接待中的发言。</span></label>` +
-      `<div class="vp-box"><span class="k">请朗读以下内容（约 20 秒）</span><div class="script">${VP_SCRIPT}</div></div>` +
-      `<div class="vp-hold">` +
-        `<button type="button" class="vp-hold-btn${recording?' rec':''}${checking?' check':''}" data-vp-hold aria-label="按住录音">${VP_MIC}</button>` +
-        `<div class="vp-hold-lab" id="vpHoldLab">${lab}</div>` +
-        `<div class="vp-hold-hint" id="vpHoldHint">${hint}</div>` +
-        `<div class="k">有效语音 15–30 秒</div>` +
+    if(done){
+      body = `<div class="vp-hold vp-done">` +
+        `<div class="vp-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div>` +
+        `<div class="vp-hold-lab">声纹已生效</div>` +
+        `<div class="vp-hold-hint">${vpNoteText(a.vpNote)}</div>` +
       `</div>` +
-      (vp.fail?`<em class="ferr">${vp.fail}</em>`:'') +
-      acts('<button class="btn" type="button" data-pf-view>取消</button>', '');
+      acts('', '<button class="btn pri" type="button" data-pf-view>返回</button>');
+    } else {
+      body = `<label class="ck vp-agree"><input type="checkbox" id="vpAgree"${vp.agree?' checked':''}><span>本人同意使用工牌录音录入声纹，仅用于识别我在接待中的发言。</span></label>` +
+        `<div class="vp-box"><span class="k">请朗读以下内容（约 20 秒）</span><div class="script">${VP_SCRIPT}</div></div>` +
+        `<div class="vp-hold">` +
+          `<button type="button" class="vp-hold-btn${recording?' rec':''}${checking?' check':''}" data-vp-hold aria-label="按住录音">${VP_MIC}</button>` +
+          `<div class="vp-hold-lab" id="vpHoldLab">${lab}</div>` +
+          `<div class="vp-hold-hint" id="vpHoldHint">${hint}</div>` +
+          `<div class="k">有效语音 15–30 秒</div>` +
+        `</div>` +
+        (vp.fail?`<em class="ferr">${vp.fail}</em>`:'') +
+        acts('<button class="btn" type="button" data-pf-view>取消</button>', '');
+    }
   } else if(pf.step==='old'){
     top = crumb('data-pf-view', '个人信息', '更换手机号');
     body = `<p class="k" style="margin:0 0 14px">第 1 步，共 2 步：先验证当前手机号 ${a.phone}</p>
@@ -2490,12 +2535,12 @@ function profilePage(){
     const vpSt = a.vp==='已生效' ? '已生效' : '未录入';
     const vpAct = a.vp==='已生效' ? '重新录入' : '录入声纹';
     const vpRow = showVp
-      ? `<div class="fld"><span>声纹</span><div class="pf-phone"><input value="${vpSt}${a.vpNote?' · '+a.vpNote:''}" readonly><button class="go" type="button" data-pf-vp>${vpAct}</button></div></div>`
+      ? `<div class="fld"><span>声纹</span><div class="pf-phone"><input value="${vpSt}${vpNoteText(a.vpNote)?' · '+vpNoteText(a.vpNote):''}" readonly><button class="go" type="button" data-pf-vp>${vpAct}</button></div></div>`
       : '';
-    body = fld('姓名', `<input value="${a.name}" readonly>`) +
+    const avRow = `<div class="fld pf-av-fld"><button type="button" class="pf-av-cur" data-pf-av aria-label="修改头像" title="修改头像"><img src="${curAvatar()}" alt=""><span class="pf-av-hover" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg></span></button></div>`;
+    const idHead = `<div class="pf-id">${avRow}<div class="pf-id-txt"><div class="pf-id-name">${a.name}</div><div class="pf-id-sub">${a.role} · ${meSite()}</div></div></div>`;
+    body = idHead +
       fld('账号名', `<input value="${a.user}" readonly>`) +
-      fld('角色', `<input value="${a.role}" readonly>`) +
-      fld('案场', `<input value="${meSite()}" readonly>`) +
       `<div class="fld"><span>手机号</span>${phoneInner}</div>` +
       `<div class="fld"><span>登录密码</span><div class="pf-phone"><input value="••••••••" readonly><button class="go" type="button" data-pf-pwd>修改</button></div></div>` +
       vpRow;
@@ -2531,6 +2576,60 @@ function pfNewOk(){
   toast('手机号已更换', true);
 }
 
+// —— 修改头像（弹窗，浮在个人信息二级页上） ——
+const PF_AV_MAX = 3 * 1024 * 1024;
+const pfAvModalOpen = () => !$('#mmask').hidden && !!$('#mmask #pfAvFile');
+function pfAvOpen(){
+  pfAv.pick='';
+  const prev = curAvatar();
+  const body = `<div class="pf-av-edit">` +
+      `<button type="button" class="pf-av-drop" data-pf-av-pick>${PF_AV_UPLOAD_IC}<span>点击上传头像</span></button>` +
+      `<div class="pf-av-side"><span class="pf-av-prev"><img id="pfAvPrev" src="${prev}" alt=""></span><span>头像预览</span></div>` +
+    `</div>` +
+    `<p class="pf-av-note">支持 jpg、png 格式的图片，大小不超过 3M</p>` +
+    `<input type="file" id="pfAvFile" class="pf-av-file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" tabindex="-1" aria-hidden="true">`;
+  const foot = `<button class="btn pf-av-reset" type="button" data-pf-av-reset disabled>重新上传</button>` +
+    `<button class="btn" type="button" data-m="close">取消</button><button class="btn pri" type="button" data-pf-av-ok>确定</button>`;
+  openModal('修改头像', body, foot);
+  $('#mmask .modal').classList.add('pf-av-modal');
+}
+function pfAvPick(){ const inp=$('#pfAvFile'); if(!inp) return; inp.value=''; inp.click(); }
+function pfAvFile(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  const name = (f.name||'').toLowerCase();
+  const typeOk = f.type ? (f.type==='image/jpeg' || f.type==='image/png') : /\.(jpe?g|png)$/.test(name);
+  if(!typeOk || !/\.(jpe?g|png)$/.test(name)){ inp.value=''; toast('仅支持 jpg、png 格式的图片', true); return; }
+  if(f.size > PF_AV_MAX){ inp.value=''; toast('图片大小不能超过 3M', true); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    if(!pfAvModalOpen() || page!=='profile') return;   // 读取期间弹窗已关闭则丢弃
+    pfAv.pick = String(rd.result);
+    const img = $('#pfAvPrev'); if(img) img.src = pfAv.pick;
+    pfAvSyncReset();
+  };
+  rd.readAsDataURL(f);
+}
+function pfAvSyncReset(){
+  const b=document.querySelector('#mmask [data-pf-av-reset]');
+  if(b) b.disabled = !pfAv.pick;
+}
+function pfAvReset(){
+  if(!pfAv.pick) return;
+  pfAv.pick='';
+  const inp=$('#pfAvFile'); if(inp) inp.value='';
+  const img=$('#pfAvPrev'); if(img) img.src = curAvatar();
+  pfAvSyncReset();
+}
+function pfAvOk(){
+  if(!pfAv.pick){ toast('请先上传头像', true); return; }
+  pfAv.saved[pfAvKey()] = pfAv.pick;
+  pfAv.pick='';
+  closeModal();
+  pf.step='view';
+  render();
+  toast('头像已修改', true);
+}
+
 function openPwd(){
   openModal('修改密码',
     mPwd('pwdOld','原密码','请输入原密码') +
@@ -2550,7 +2649,7 @@ function savePwd(){
   goLogin(['gray','密码已修改，所有会话已失效，请重新登录']);
 }
 
-const vp = { mode:'home', agree:false, fail:'', phase:'idle' };
+const vp = { mode:'home', agree:false, fail:'', phase:'idle', rerecord:false };
 const VP_SCRIPT = '我是云栖府置业顾问，今天为客户介绍户型、公区和交付标准，并确认对方的关注点。我会按客户关心的面积、朝向和价格逐项说明，听完对方的问题后再补充交付时间和配套情况。';
 let vpHold = null;
 const VP_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -2574,7 +2673,7 @@ function paintVp(){
   page='profile';
   render();
 }
-function vpStart(){ vpStopHold(); vp.mode='agree'; vp.agree=false; vp.fail=''; vp.phase='idle'; pf.step='vp'; page='profile'; render(); }
+function vpStart(){ const a=ME(); vpStopHold(); vp.mode='agree'; vp.agree=false; vp.fail=''; vp.phase='idle'; vp.rerecord=!!(a && a.vp==='已生效'); pf.step='vp'; page='profile'; render(); }
 function vpHome(){ vpStopHold(); vp.mode='home'; vp.phase='idle'; pf.step='view'; page='profile'; render(); }
 function vpAgreed(){
   const el = $('#vpAgree');
@@ -2644,11 +2743,10 @@ document.addEventListener('contextmenu', e=>{ if(e.target.closest('[data-vp-hold
 
 function vpOk(){
   const a=ME();
-  const ver = (()=>{ const m=/(?:v|V)(\d+)/.exec(a.vpNote||''); return m?Number(m[1])+1:1; })();
-  a.vp='已生效'; a.vpNote=`11-19 录入 · v${ver}`;
-  vp.mode='home'; vp.phase='idle'; vp.fail='';
-  pf.step='view'; page='profile';
-  render(); toast('声纹已生效');
+  a.vp='已生效'; a.vpNote='11-19 录入';
+  vp.mode='agree'; vp.phase='done'; vp.fail='';
+  pf.step='vp'; page='profile';
+  render();
 }
 
 const MODALS = {
@@ -3387,7 +3485,7 @@ function userBar(){
     : `<label class="ub-site ub-switch" title="切换案场"><select id="siteSel" aria-label="切换案场">${Object.entries(SITES).map(([k,n])=>`<option value="${k}"${k===site?' selected':''}>${n}</option>`).join('')}</select><svg class="ub-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>`;
   return `<header class="userbar"><button class="clp" type="button" data-collapse aria-label="${document.body.classList.contains('collapsed')?'展开导航':'收起导航'}" title="${document.body.classList.contains('collapsed')?'展开导航':'收起导航'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
     <div class="ub-title">${hdr.back?`<button class="ub-back" type="button" ${hdr.back} aria-label="返回" title="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`:''}${hdr.title?`<h1>${hdr.title}</h1>${hdr.sub?`<span class="ub-sub">${hdr.sub}</span>`:''}`:''}</div>
-    <span class="grow"></span>${role==='advisor'?liveHtml():''}${bellHtml()}<div class="who"><span class="avatar"><img src="${adv?AVATAR_ADV:AVATAR_ADM}" alt=""></span><span class="who-n"><b>${adv?'王敏':'张经理'}</b><small>${adv?'置业顾问':'管理员'}</small></span>
+    <span class="grow"></span>${role==='advisor'?liveHtml():''}${bellHtml()}<div class="who"><span class="avatar"><img src="${curAvatar()}" alt=""></span><span class="who-n"><b>${adv?'王敏':'张经理'}</b><small>${adv?'置业顾问':'管理员'}</small></span>
     <span class="ub-div"></span>${site_}</div></header>`;
 }
 // 澜庭示例数据（结构与云栖府一致）
@@ -3942,7 +4040,25 @@ function openDrawer(title, sub, body){
   $('#drawerClose').focus();
 }
 function closeDrawer(){ document.body.classList.remove('open'); $('#drawer').setAttribute('aria-hidden','true'); }
-function toast(msg, mid){ const t=$('#toast'); $('#toastU').classList.remove('show'); t.textContent=msg; t.classList.toggle('mid', !!mid); t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>{ t.classList.remove('show'); t.classList.remove('mid'); },2600); }
+function placeToast(t){
+  // 修改头像弹窗打开时：轻提示水平居中于弹窗，垂直落在弹窗内部偏上（标题栏下方），不压底部按钮
+  if(typeof pfAvModalOpen==='function' && pfAvModalOpen()){
+    const m = $('#mmask .modal').getBoundingClientRect();
+    const h = $('#mmask .modal header').getBoundingClientRect();
+    t.style.left = (m.left + m.width/2) + 'px';
+    t.style.top = (h.bottom + 28) + 'px';
+    t.classList.add('pf-anchor');
+    return;
+  }
+  const card = document.querySelector('#main .pf-page');
+  if(!card){ t.style.left=''; t.style.top=''; t.classList.remove('pf-anchor'); return; }
+  const r = card.getBoundingClientRect();
+  // 以个人信息白底区域为参照：水平居中，垂直取该区域偏上（约 38%）
+  t.style.left = (r.left + r.width/2) + 'px';
+  t.style.top = (r.top + r.height * 0.38) + 'px';
+  t.classList.add('pf-anchor');
+}
+function toast(msg, mid){ const t=$('#toast'); $('#toastU').classList.remove('show'); t.textContent=msg; t.classList.toggle('mid', !!mid); placeToast(t); t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>{ t.classList.remove('show'); t.classList.remove('mid'); },2600); }
 
 function showEvidence(key){
   const e = EV[key];
@@ -4041,9 +4157,13 @@ document.addEventListener('click', e=>{
   // —— 纪要详情交互 ——
   if(b.dataset.detail){ closeDrawer(); $('#spop').hidden=true; b.dataset.detail==='update' ? openDetailUpdate() : openDetail(b.dataset.detail); return; }
   if(b.hasAttribute('data-back')){ page=det.prev||'home'; render(); return; }
+  if(b.hasAttribute('data-pf-av')){ pfAvOpen(); return; }
+  if(b.hasAttribute('data-pf-av-pick')){ pfAvPick(); return; }
+  if(b.hasAttribute('data-pf-av-reset')){ pfAvReset(); return; }
+  if(b.hasAttribute('data-pf-av-ok')){ pfAvOk(); return; }
   if(b.hasAttribute('data-pf-pwd')){ pf.step='pwd'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
   if(b.hasAttribute('data-pf-vp')){ vpStart(); return; }
-  if(b.hasAttribute('data-pf-view')){ vpStopHold(); vp.phase='idle'; pf.step='view'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
+  if(b.hasAttribute('data-pf-view')){ vpStopHold(); vp.phase='idle'; pfAv.pick=''; pf.step='view'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
   if(b.hasAttribute('data-pf-exit')){ const back=pf.from&&pf.from!=='profile'?pf.from:'home'; pf.step='view'; clearInterval(pfCdTimer); pf.cd=0; page=(role==='advisor'&&['devices','quota'].includes(back))?'home':back; render(); window.scrollTo(0,0); return; }
   if(b.dataset.tab){ det.tab=b.dataset.tab; $('#leftPane').innerHTML=leftPane(); $('#paneFoot').innerHTML=paneFoot(); $('#leftPane').scrollTop=0;
     document.querySelectorAll('[role="tab"]').forEach(x=>x.setAttribute('aria-selected', x.dataset.tab===det.tab)); if(b.closest('.confirmbar')) $('#leftPane').scrollIntoView({behavior:'smooth',block:'center'}); return; }
@@ -4096,6 +4216,7 @@ document.addEventListener('mousedown', e=>{
 });
 document.addEventListener('input', e=>{ if(e.target.id==='lkQ'){ lk.q=e.target.value; lk.focusQ=true; lkRepaint(); return; } if(e.target.id==='spkQ'){ spkPick.q=e.target.value; const v=e.target.value.trim(); if(v) spkPick.sel=v; paintSpkPop(); } });
 document.addEventListener('change', e=>{
+  if(e.target.id==='pfAvFile'){ pfAvFile(e.target); return; }
   if(e.target.name==='hoMode'){ ho.per = e.target.value==='per'; hoRepaint(); return; }
   if(e.target.id==='hoTo'){ ho.to=e.target.value; return; }
   if(e.target.dataset?.hoTo){ ho.map[e.target.dataset.hoTo]=e.target.value; return; }
@@ -4174,6 +4295,7 @@ function applySpk(){
 function toastUndo(msg, undo){
   const t=$('#toastU'); $('#toast').classList.remove('show'); t.innerHTML=`<svg viewBox="0 0 24 24" class="okic"><circle cx="12" cy="12" r="10"/><path d="M7 12l3.5 3.5L17 9"/></svg><span>${msg}</span><button type="button">撤销</button>`;
   t.querySelector('button').onclick=()=>{ t.classList.remove('show'); undo(); };
+  placeToast(t);
   t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), 4000);
 }
 $('#mask').addEventListener('click', closeDrawer);
