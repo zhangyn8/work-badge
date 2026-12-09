@@ -669,6 +669,12 @@ body.is-login .side{display:none}
 .crumb-p:hover{color:var(--brand);text-decoration:underline}
 .crumb-c{color:var(--ink);font-weight:600}
 .crumbrow{margin:0 0 12px}
+.pf-page{width:100%;max-width:none}
+.pf-page .pf-inner{width:min(560px,100%);margin:0 auto}
+.pf-page .pf-h{margin:0 0 14px;font-size:16px;font-weight:600}
+.pf-page .pf-phone{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pf-page .pf-phone input{flex:1;min-width:140px}
+.pf-page .pf-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .segp{margin-left:auto;display:inline-flex;background:var(--canvas);border-radius:8px;padding:2px;gap:2px}
 .segp button{border:0;background:transparent;border-radius:6px;padding:2px 10px;font-size:12.5px;color:var(--muted)}
 .segp button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(31,35,41,.12)}
@@ -940,6 +946,24 @@ body.collapsed .navgrp:hover .grp[data-label]::after{display:none}
 .waysel button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .tc-t{margin:2px 0 12px}
 .fld textarea{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;color:var(--ink);resize:vertical}
+.fld .pw{position:relative;display:block}
+.fld .pw input{width:100%;padding-right:40px;box-sizing:border-box}
+.fld .pw:has(.smsbtn){display:flex;gap:8px;align-items:stretch}
+.fld .pw:has(.smsbtn) input{flex:1;padding-right:10px}
+.fld .smsbtn{height:auto;min-height:34px}
+.vp-box{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--canvas);margin:8px 0 12px;line-height:1.6}
+.vp-box .script{font-size:14px;color:var(--ink);margin:6px 0 0}
+.ck.vp-agree{display:flex;gap:8px;align-items:flex-start;margin:8px 0 12px;font-size:13px;color:var(--ink)}
+
+.vp-hold{border:1.5px dashed var(--line);border-radius:12px;padding:22px 16px 18px;text-align:center;display:grid;gap:8px;justify-items:center;margin-top:4px;user-select:none;-webkit-user-select:none}
+.vp-hold-btn{width:84px;height:84px;border-radius:50%;border:1.5px solid #8F959E;background:#F5F6F8;display:grid;place-items:center;color:#1F2329;touch-action:none;padding:0}
+.vp-hold-btn svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vp-hold-btn.rec{background:#E4E7EC;border-color:#1F2329;box-shadow:0 0 0 6px #EEF0F3}
+.vp-hold-btn.check{background:#F5F6F8;border-style:dashed}
+.vp-hold-lab{font-size:14px;font-weight:600;color:var(--ink)}
+.vp-hold-hint{font-size:12.5px;color:var(--muted)}
+
+
 .fld textarea.err{border-color:var(--warn)}
 .go.del{color:var(--warn)}
 /* 客户档案：取消固定高度，随页面自然滚动；来访时间线默认一行一次 */
@@ -1198,6 +1222,10 @@ div.rvrow{cursor:default}
 /* toast: top center, same place as the undo toast (only one shows at a time) */
 .toast{bottom:auto;top:70px;transform:translateX(-50%) translateY(-10px);z-index:80}
 .toast.show{transform:translateX(-50%)}
+
+.toast.mid{top:50%;bottom:auto;transform:translate(-50%,-50%)}
+.toast.mid.show{transform:translate(-50%,-50%)}
+
 .toastu{z-index:80}
 /* evidence link: plain text link with a quote mark, not a pill (fewer tag-like elements) */
 .ev{border:0;background:transparent;padding:0;border-radius:0;color:var(--brand);font-size:12.5px;gap:1px;vertical-align:baseline;white-space:nowrap}
@@ -2258,6 +2286,8 @@ const ACCOUNTS = [
 const dv = { tab:'devices', q:'', online:'all', aq:'', arole:'all', aon:'all' };
 const snShort = sn => sn.slice(0,6)+'…'+sn.slice(-4);
 const devOf = name => DEVICES.find(d=>d.who===name);
+const ME = () => ACCOUNTS.find(a => role==='advisor' ? a.name==='王敏' : a.name==='张经理');
+const meSite = () => SITES[site] || SITES.yunqi;
 // 可一键提醒：启用、已绑定工牌、未录入、今天未提醒
 const remindable = () => ACCOUNTS.filter(a=>a.on && a.role==='置业顾问' && devOf(a.name) && a.vp==='未录入' && !/今天/.test(a.vpNote||''));
 
@@ -2389,12 +2419,238 @@ function quotaPage(){
 // ============ 弹窗 ============
 let mctx = {};
 function openModal(title, body, foot){ $('#mTitle').textContent=title; $('#mBody').innerHTML=body; $('#mFoot').innerHTML=foot; $('#mmask').hidden=false; $('#mmask').querySelector('input:not([readonly]),select')?.focus(); }
-function closeModal(){ $('#mmask').hidden=true; mctx={}; }
+function closeModal(){ if(typeof vpStopHold==='function') vpStopHold(); if(typeof vp!=='undefined') vp.phase='idle'; $('#mmask').hidden=true; mctx={}; }
 const freeAdvisors = () => ACCOUNTS.filter(a=>a.on && a.role==='置业顾问' && !devOf(a.name));
 const freeDevices = () => DEVICES.filter(d=>!d.who);
 const fld = (label, html, req) => { const tg = html.includes('class="combo') ? 'div' : 'label';   // 内含可搜索下拉时不用 label 包裹，避免点击选项时焦点跳回输入框
   return `<${tg} class="fld"><span${req?' class="req"':''}>${label}</span>${html}</${tg}>`; };
 const advOptions = () => advCombo('id="mAdv"', {src:'free', ph:'搜索或选择置业顾问'});
+
+// ============ 个人信息 / 修改密码 / 我的声纹（PRD 4.4） ============
+const pf = { step:'view', newPhone:'', cd:0, from:'home' };   // from：进入个人页前的页面，面包屑返回用
+let pfCdTimer = null;
+const pfSmsBtn = () => `<button type="button" class="smsbtn" data-pf-sms${pf.cd?' disabled':''}>${pf.cd?pf.cd+' 秒后重发':'获取验证码'}</button>`;
+function startPfCd(){ pf.cd=60; clearInterval(pfCdTimer); pfCdTimer=setInterval(()=>{ pf.cd--; const b=document.querySelector('[data-pf-sms]'); if(b){ b.textContent=pf.cd?pf.cd+' 秒后重发':'获取验证码'; b.disabled=!!pf.cd; } if(!pf.cd) clearInterval(pfCdTimer); },1000); }
+const mPwd = (id, label, ph, err) => fld(label, `<span class="pw"><input id="${id}" type="password" autocomplete="off" placeholder="${ph||''}"${err?' class="err"':''}>${eye(id)}</span>${err?`<em class="ferr">${err}</em>`:''}`, 1);
+function clearFerr(){ document.querySelectorAll('#main .pf-page .ferr, #mBody .ferr').forEach(e=>e.remove()); document.querySelectorAll('#main .pf-page .err, #mBody .err').forEach(e=>e.classList.remove('err')); }
+function setFerr(id, msg){ const el=$('#'+id); if(!el) return; el.classList.add('err'); const host=el.closest('.fld')||el.parentElement; if(host && !host.querySelector('.ferr')) host.insertAdjacentHTML('beforeend', `<em class="ferr">${msg}</em>`); }
+
+function openProfile(){
+  const a=ME(); if(!a) return;
+  if(page!=='profile') pf.from = page;   // 已在个人页时重复点菜单，不覆盖来源页
+  pf.step='view'; pf.newPhone=''; clearInterval(pfCdTimer); pf.cd=0;
+  page='profile';
+  render(); window.scrollTo(0,0);
+}
+// 个人信息：独立二级页面（便于以后拓展字段）；更换手机号在同页内分两步
+function profilePage(){
+  const a=ME();
+  const acts = (back, pri) => `<div class="pf-acts">${back}${pri}</div>`;
+  let top, body;
+  if(pf.step==='pwd'){
+    top = crumb('data-pf-view', '个人信息', '修改密码');
+    body = mPwd('pwdOld','原密码','请输入原密码') +
+      mPwd('pwdNew','新密码','8–20 位，包含字母和数字') +
+      mPwd('pwdNew2','确认新密码','再次输入新密码') +
+      acts('<button class="btn" type="button" data-pf-view>取消</button>', '<button class="btn pri" type="button" data-pwd-save>确认修改</button>');
+  } else if(pf.step==='vp'){
+    const checking = vp.phase==='check';
+    const recording = vp.phase==='rec';
+    const lab = checking ? '校验中' : (recording ? '松开结束' : '按住录音');
+    const hint = checking ? '正在校验录音…' : (recording ? '录音中 00:00' : '按住朗读上方内容，松开后自动校验');
+    const vpTitle = a.vp==='已生效' ? '重新录入声纹' : '录入声纹';
+    top = crumb('data-pf-view', '个人信息', vpTitle);
+    body = `<label class="ck vp-agree"><input type="checkbox" id="vpAgree"${vp.agree?' checked':''}><span>本人同意使用工牌录音录入声纹，仅用于识别我在接待中的发言。</span></label>` +
+      `<div class="vp-box"><span class="k">请朗读以下内容（约 20 秒）</span><div class="script">${VP_SCRIPT}</div></div>` +
+      `<div class="vp-hold">` +
+        `<button type="button" class="vp-hold-btn${recording?' rec':''}${checking?' check':''}" data-vp-hold aria-label="按住录音">${VP_MIC}</button>` +
+        `<div class="vp-hold-lab" id="vpHoldLab">${lab}</div>` +
+        `<div class="vp-hold-hint" id="vpHoldHint">${hint}</div>` +
+        `<div class="k">有效语音 15–30 秒</div>` +
+      `</div>` +
+      (vp.fail?`<em class="ferr">${vp.fail}</em>`:'') +
+      acts('<button class="btn" type="button" data-pf-view>取消</button>', '');
+  } else if(pf.step==='old'){
+    top = crumb('data-pf-view', '个人信息', '更换手机号');
+    body = `<p class="k" style="margin:0 0 14px">第 1 步，共 2 步：先验证当前手机号 ${a.phone}</p>
+      <div class="fld"><span class="req">短信验证码</span><span class="pw"><input id="pfCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码">${pfSmsBtn()}</span></div>`
+      + acts('<button class="btn" type="button" data-pf-back>返回</button>', '<button class="btn pri" type="button" data-pf-old-ok>下一步</button>');
+  } else if(pf.step==='new'){
+    top = crumb('data-pf-view', '个人信息', '更换手机号');
+    body = `<p class="k" style="margin:0 0 14px">第 2 步，共 2 步：填写新手机号并验证</p>`
+      + fld('新手机号', `<input id="pfPhone" inputmode="numeric" maxlength="11" placeholder="11 位大陆手机号" value="${pf.newPhone||''}">`, 1)
+      + `<div class="fld"><span class="req">短信验证码</span><span class="pw"><input id="pfCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码">${pfSmsBtn()}</span></div>`
+      + acts('<button class="btn" type="button" data-pf-back>上一步</button>', '<button class="btn pri" type="button" data-pf-new-ok>确认更换</button>');
+  } else {
+    top = `<span class="crumb"><button class="ub-back" type="button" data-pf-exit aria-label="返回" title="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="crumb-c">个人信息</span></span>`;
+    const phoneInner = a.phone
+      ? `<div class="pf-phone"><input value="${a.phone}" readonly>${a.ph==='已验证'?`<button class="go" type="button" data-pf-chg>更换</button>`:''}<span class="k">${a.ph}</span></div>`
+      : `<input value="未绑定" readonly>`;
+    const showVp = role==='advisor' && !!devOf(a.name);
+    const vpSt = a.vp==='已生效' ? '已生效' : '未录入';
+    const vpAct = a.vp==='已生效' ? '重新录入' : '录入声纹';
+    const vpRow = showVp
+      ? `<div class="fld"><span>声纹</span><div class="pf-phone"><input value="${vpSt}${a.vpNote?' · '+a.vpNote:''}" readonly><button class="go" type="button" data-pf-vp>${vpAct}</button></div></div>`
+      : '';
+    body = fld('姓名', `<input value="${a.name}" readonly>`) +
+      fld('账号名', `<input value="${a.user}" readonly>`) +
+      fld('角色', `<input value="${a.role}" readonly>`) +
+      fld('案场', `<input value="${meSite()}" readonly>`) +
+      `<div class="fld"><span>手机号</span>${phoneInner}</div>` +
+      `<div class="fld"><span>登录密码</span><div class="pf-phone"><input value="••••••••" readonly><button class="go" type="button" data-pf-pwd>修改</button></div></div>` +
+      vpRow;
+  }
+  return `<div class="crumbrow pagebar">${top}</div>
+  <section class="block pf-page"><div class="pf-inner">${body}</div></section>`;
+}
+function paintProfile(){ render(); }   // 更换手机号流程在个人页内刷新
+function pfSendSms(){
+  clearFerr();
+  if(pf.step==='new'){
+    const ph=($('#pfPhone')?.value||'').trim(); pf.newPhone=ph;
+    if(!/^1\d{10}$/.test(ph)){ setFerr('pfPhone','请输入11位大陆手机号'); return; }
+  }
+  toast('验证码已发送'); startPfCd();
+}
+function pfOldOk(){
+  clearFerr();
+  const c=($('#pfCode')?.value||'').trim();
+  if(!/^\d{6}$/.test(c)){ setFerr('pfCode','请输入6位短信验证码'); return; }
+  clearInterval(pfCdTimer); pf.cd=0; pf.step='new'; paintProfile();
+}
+function pfNewOk(){
+  clearFerr();
+  const a=ME(), ph=($('#pfPhone')?.value||'').trim(), c=($('#pfCode')?.value||'').trim();
+  pf.newPhone=ph;
+  if(!/^1\d{10}$/.test(ph)){ setFerr('pfPhone','请输入11位大陆手机号'); return; }
+  if(!/^\d{6}$/.test(c)){ setFerr('pfCode','请输入6位短信验证码'); return; }
+  a.phone = ph.slice(0,3)+'****'+ph.slice(-4); a.ph='已验证';
+  clearInterval(pfCdTimer); pf.cd=0; pf.step='view';
+  page='profile';
+  render();
+  toast('手机号已更换', true);
+}
+
+function openPwd(){
+  openModal('修改密码',
+    mPwd('pwdOld','原密码','请输入原密码') +
+    mPwd('pwdNew','新密码','8–20 位，包含字母和数字') +
+    mPwd('pwdNew2','确认新密码','再次输入新密码'),
+    '<button class="btn" type="button" data-m="close">取消</button><button class="btn pri" type="button" data-pwd-save>确认修改</button>');
+}
+function savePwd(){
+  clearFerr();
+  const old=($('#pwdOld')?.value||''), a=($('#pwdNew')?.value||''), b=($('#pwdNew2')?.value||'');
+  let bad=false;
+  if(!old.trim()){ setFerr('pwdOld','请输入原密码'); bad=true; }
+  if(!pwdRule(a)){ setFerr('pwdNew','密码需 8–20 位，包含字母和数字'); bad=true; }
+  else if(a===old){ setFerr('pwdNew','新密码不能与原密码相同'); bad=true; }
+  if(a && a!==b){ setFerr('pwdNew2','两次输入的新密码不一致'); bad=true; }
+  if(bad) return;
+  goLogin(['gray','密码已修改，所有会话已失效，请重新登录']);
+}
+
+const vp = { mode:'home', agree:false, fail:'', phase:'idle' };
+const VP_SCRIPT = '我是云栖府置业顾问，今天为客户介绍户型、公区和交付标准，并确认对方的关注点。我会按客户关心的面积、朝向和价格逐项说明，听完对方的问题后再补充交付时间和配套情况。';
+let vpHold = null;
+const VP_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function vpFmt(sec){
+  const n = Math.max(0, Math.floor(sec));
+  return String(Math.floor(n/60)).padStart(2,'0') + ':' + String(n%60).padStart(2,'0');
+}
+function vpStopHold(){
+  if(vpHold && vpHold.timer) clearInterval(vpHold.timer);
+  if(vpHold && vpHold.checkTimer) clearTimeout(vpHold.checkTimer);
+  vpHold = null;
+}
+function openVp(){
+  const a=ME(); if(!a) return;
+  if(!(role==='advisor' && devOf(a.name))){ toast('仅已绑定工牌的顾问可录入声纹'); return; }
+  vpStopHold();
+  vp.mode='home'; vp.agree=false; vp.fail=''; vp.phase='idle';
+  paintVp();
+}
+function paintVp(){
+  page='profile';
+  render();
+}
+function vpStart(){ vpStopHold(); vp.mode='agree'; vp.agree=false; vp.fail=''; vp.phase='idle'; pf.step='vp'; page='profile'; render(); }
+function vpHome(){ vpStopHold(); vp.mode='home'; vp.phase='idle'; pf.step='view'; page='profile'; render(); }
+function vpAgreed(){
+  const el = $('#vpAgree');
+  if(el) vp.agree = !!el.checked;
+  return !!vp.agree;
+}
+function vpPaintHold(phase, hint){
+  const btn = document.querySelector('[data-vp-hold]');
+  const lab = $('#vpHoldLab');
+  const h = $('#vpHoldHint');
+  if(btn){
+    btn.classList.toggle('rec', phase==='rec');
+    btn.classList.toggle('check', phase==='check');
+  }
+  if(lab) lab.textContent = phase==='check' ? '校验中' : (phase==='rec' ? '松开结束' : '按住录音');
+  if(h && hint!=null) h.textContent = hint;
+}
+function vpHoldStart(e){
+  const btn = e.target.closest('[data-vp-hold]');
+  if(!btn || vp.mode!=='agree') return;
+  if(vp.phase==='check' || vp.phase==='rec') return;
+  if(e.button!=null && e.button!==0) return;
+  if(!vpAgreed()){ toast('请先勾选本人同意'); return; }
+  e.preventDefault();
+  try{ btn.setPointerCapture(e.pointerId); }catch(_){}
+  vp.fail='';
+  const ferr = document.querySelector('#mBody .ferr, .pf-page .ferr');
+  if(ferr) ferr.remove();
+  vp.phase='rec';
+  vpHold = { start: performance.now(), timer: null, checkTimer: null, id: e.pointerId };
+  vpPaintHold('rec', '录音中 00:00');
+  vpHold.timer = setInterval(()=>{
+    if(!vpHold) return;
+    vpPaintHold('rec', '录音中 ' + vpFmt((performance.now()-vpHold.start)/1000));
+  }, 200);
+}
+function vpHoldEnd(e){
+  if(!vpHold || vp.phase!=='rec') return;
+  if(e && e.pointerId!=null && vpHold.id!=null && e.pointerId!==vpHold.id) return;
+  const dur = (performance.now()-vpHold.start)/1000;
+  if(vpHold.timer) clearInterval(vpHold.timer);
+  vpHold.timer = null;
+  vp.phase='check';
+  vpPaintHold('check', '正在校验…');
+  vpHold.checkTimer = setTimeout(()=>{
+    vpHold = null;
+    if(dur < 15){
+      vp.fail = '样本无效：有效语音不足 15 秒，请重新按住录音';
+      vp.phase = 'idle';
+      paintVp();
+      return;
+    }
+    if(dur > 30){
+      vp.fail = '样本无效：录音超过 30 秒，请重新按住录音';
+      vp.phase = 'idle';
+      paintVp();
+      return;
+    }
+    vp.phase = 'idle';
+    vpOk();
+  }, 700);
+}
+document.addEventListener('pointerdown', vpHoldStart);
+document.addEventListener('pointerup', vpHoldEnd);
+document.addEventListener('pointercancel', vpHoldEnd);
+document.addEventListener('contextmenu', e=>{ if(e.target.closest('[data-vp-hold]')) e.preventDefault(); });
+
+function vpOk(){
+  const a=ME();
+  const ver = (()=>{ const m=/(?:v|V)(\d+)/.exec(a.vpNote||''); return m?Number(m[1])+1:1; })();
+  a.vp='已生效'; a.vpNote=`11-19 录入 · v${ver}`;
+  vp.mode='home'; vp.phase='idle'; vp.fail='';
+  pf.step='view'; page='profile';
+  render(); toast('声纹已生效');
+}
+
 const MODALS = {
   bind(sn){ mctx={sn};
     openModal('绑定工牌', fld('工牌编号', `<input value="${sn}" readonly>`) + fld('置业顾问', advOptions(), 1),
@@ -3670,7 +3926,7 @@ function render(){
   if(role==='login'){ $('#main').innerHTML = loginPage(); return; }
   nav();
   if(page!=='detail'){ clearInterval(tick); det.playing=false; }   // 离开详情页停止播放
-  const pages = {review:reviewPage, family:clientsPage, clients:clientsPage, records:recordsPage, devices:devicesPage, quota:quotaPage, detail:detailPage};
+  const pages = {review:reviewPage, family:clientsPage, clients:clientsPage, records:recordsPage, devices:devicesPage, quota:quotaPage, detail:detailPage, profile:profilePage};
   hdr = { title:'', sub:'', extra:'', back:'' };
   const content = page==='home' ? (role==='advisor' ? advisor() : admin()) : pages[page]();   // 先生成内容，页面会写入顶栏标题
   $('#main').innerHTML = userBar() + content;
@@ -3686,7 +3942,7 @@ function openDrawer(title, sub, body){
   $('#drawerClose').focus();
 }
 function closeDrawer(){ document.body.classList.remove('open'); $('#drawer').setAttribute('aria-hidden','true'); }
-function toast(msg){ const t=$('#toast'); $('#toastU').classList.remove('show'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function toast(msg, mid){ const t=$('#toast'); $('#toastU').classList.remove('show'); t.textContent=msg; t.classList.toggle('mid', !!mid); t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>{ t.classList.remove('show'); t.classList.remove('mid'); },2600); }
 
 function showEvidence(key){
   const e = EV[key];
@@ -3771,11 +4027,24 @@ document.addEventListener('click', e=>{
   if(b.dataset.qTab){ qv.tab=b.dataset.qTab; ql.page=1; render(); return; }
   if(b.hasAttribute('data-q-query')){ qv.period=$('#qPeriod').value; qv.scope=$('#qScope').value; ql.page=1; render(); return; }
   if(b.hasAttribute('data-collapse')){ document.body.classList.toggle('collapsed'); const t=document.body.classList.contains('collapsed')?'展开导航':'收起导航'; b.setAttribute('aria-label',t); b.title=t; return; }
-  if(b.dataset.um){ $('#umenu').hidden=true; ({profile:()=>toast('个人信息'),pwd:()=>toast('修改密码'),vp:()=>toast('我的声纹'),out:()=>goLogin(['gray','已退出登录'])})[b.dataset.um](); return; }
+  if(b.dataset.um){ $('#umenu').hidden=true; ({profile:openProfile,pwd:openPwd,vp:openVp,out:()=>goLogin(['gray','已退出登录'])})[b.dataset.um](); return; }
+  if(b.hasAttribute('data-pf-chg')){ pf.step='old'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
+  if(b.hasAttribute('data-pf-back')){ pf.step = pf.step==='new'?'old':'view'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
+  if(b.hasAttribute('data-pf-sms')){ pfSendSms(); return; }
+  if(b.hasAttribute('data-pf-old-ok')){ pfOldOk(); return; }
+  if(b.hasAttribute('data-pf-new-ok')){ pfNewOk(); return; }
+  if(b.hasAttribute('data-pwd-save')){ savePwd(); return; }
+  if(b.hasAttribute('data-vp-start')){ vpStart(); return; }
+  if(b.hasAttribute('data-vp-home')){ vpHome(); return; }
+  if(b.hasAttribute('data-vp-ok')){ vpOk(); return; }
   if(b.dataset.page){ cv.from=null; page=b.dataset.page; closeDrawer(); render(); window.scrollTo(0,0); return; }
   // —— 纪要详情交互 ——
   if(b.dataset.detail){ closeDrawer(); $('#spop').hidden=true; b.dataset.detail==='update' ? openDetailUpdate() : openDetail(b.dataset.detail); return; }
   if(b.hasAttribute('data-back')){ page=det.prev||'home'; render(); return; }
+  if(b.hasAttribute('data-pf-pwd')){ pf.step='pwd'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
+  if(b.hasAttribute('data-pf-vp')){ vpStart(); return; }
+  if(b.hasAttribute('data-pf-view')){ vpStopHold(); vp.phase='idle'; pf.step='view'; clearInterval(pfCdTimer); pf.cd=0; paintProfile(); return; }
+  if(b.hasAttribute('data-pf-exit')){ const back=pf.from&&pf.from!=='profile'?pf.from:'home'; pf.step='view'; clearInterval(pfCdTimer); pf.cd=0; page=(role==='advisor'&&['devices','quota'].includes(back))?'home':back; render(); window.scrollTo(0,0); return; }
   if(b.dataset.tab){ det.tab=b.dataset.tab; $('#leftPane').innerHTML=leftPane(); $('#paneFoot').innerHTML=paneFoot(); $('#leftPane').scrollTop=0;
     document.querySelectorAll('[role="tab"]').forEach(x=>x.setAttribute('aria-selected', x.dataset.tab===det.tab)); if(b.closest('.confirmbar')) $('#leftPane').scrollIntoView({behavior:'smooth',block:'center'}); return; }
   if(b.dataset.loc){ locate(b.dataset.loc); return; }
@@ -3804,7 +4073,7 @@ document.addEventListener('click', e=>{
   if(lvb && !e.target.closest('.lv-go')){ const m=$('#umenu'); if(!m.hidden && m.classList.contains('lm')) m.hidden=true; else liveMenu(lvb); return; }
   const who = e.target.closest('.who');
   if(who && !e.target.closest('select')){ const r=who.getBoundingClientRect(), m=$('#umenu');
-    m.innerHTML = `<button type="button" data-um="profile">个人信息</button><button type="button" data-um="pwd">修改密码</button>${role==='advisor'?'<button type="button" data-um="vp">我的声纹</button>':''}<button type="button" data-um="out">退出登录</button>`;
+    m.innerHTML = `<button type="button" data-um="profile">个人信息</button><button type="button" data-um="out">退出登录</button>`;
     m.className='umenu'; m.style.top=(r.bottom+6)+'px'; m.style.left=Math.max(8, r.right-170)+'px'; m.hidden=!m.hidden; return; }
   if(!e.target.closest('#umenu') && !e.target.closest('[data-live]')) $('#umenu').hidden=true;
   const ch = e.target.closest('.chap[data-chap]');
@@ -4477,6 +4746,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('change', e=>{ const t=e.target, d=t.dataset||{};
   if(t.classList?.contains('tck')){ if(t.checked){ t.checked=false; openComplete(d.done); } else undoDone(d.done); return; }
+  if(t.id==='vpAgree'){ vp.agree=t.checked; return; }
   if(t.id==='nfAdv'){ nf.adv=t.value.trim(); return; }
   if(t.hasAttribute?.('data-nf-lv')){ nf.lv=t.value; return; }
   if(t.hasAttribute?.('data-nf-memo')){ nf.memo=t.value.trim(); if(nf.pf){ delete nf.pf.memo; t.classList.remove('pf'); } return; }
